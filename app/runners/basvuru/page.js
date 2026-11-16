@@ -63,6 +63,7 @@ function BasvuruForm() {
     '4kasim': '4 Kasım',
     '8kasim': '8 Kasım',
     '11kasim': '11 Kasım',
+    '18kasim': '18 Kasım',
   }
   const kosuLabel = KOSULAR[kosuRef] || null
   const isKosu = !!kosuLabel

@@ -260,18 +260,18 @@ export default function RunnersPage() {
             Her hafta yeni bir <span className="accent">rota</span>.
           </h2>
                     <div className="kosular-grid">
-            {/* ROTA 034 */}
+            {/* ROTA 035 */}
             <div className="kosu-card yaklasan">
               <div className="kosu-badge badge-yaklasan">
                 <span className="badge-dot"></span>
                 Başvuru Açık
               </div>
-              <div className="kosu-rota">Rota #034</div>
+              <div className="kosu-rota">Rota #035</div>
               <h3 className="kosu-title">Anıttepe Koşu Parkuru</h3>
               <p className="kosu-desc">Seçilen katılımcılara buluşma noktası paylaşılacak.</p>
               <div className="kosu-stats">
                 <div className="kosu-stat">
-                  <span className="kosu-stat-val">11 Kas</span>
+                  <span className="kosu-stat-val">18 Kas</span>
                   <span className="kosu-stat-label">Tarih</span>
                 </div>
                 <div className="kosu-stat">
@@ -288,9 +288,30 @@ export default function RunnersPage() {
                 <div className="gizli-note-dot"></div>
                 Buluşma noktası seçilen katılımcılarla paylaşılacak
               </div>
-              <a href="/runners/basvuru?kosu=11kasim" className="kosu-btn">
-                11 Kasım Koşusuna Katıl →
+              <a href="/runners/basvuru?kosu=18kasim" className="kosu-btn">
+                18 Kasım Koşusuna Katıl →
               </a>
+            </div>
+
+            {/* ROTA 034 */}
+            <div className="kosu-card tamamlandi">
+              <div className="kosu-badge badge-tamamlandi">
+                <span className="badge-dot"></span>
+                Tamamlandı
+              </div>
+              <div className="kosu-rota">Rota #034</div>
+              <h3 className="kosu-title">Anıttepe Koşu Parkuru</h3>
+              <p className="kosu-desc">11 Kasım akşamı gerçekleştirilen koşumuz.</p>
+              <div className="kosu-stats">
+                <div className="kosu-stat">
+                  <span className="kosu-stat-val">11 Kas</span>
+                  <span className="kosu-stat-label">Tarih</span>
+                </div>
+                <div className="kosu-stat">
+                  <span className="kosu-stat-val">20.30</span>
+                  <span className="kosu-stat-label">Saat</span>
+                </div>
+              </div>
             </div>
 
             {/* ROTA 033 */}
