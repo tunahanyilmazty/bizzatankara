@@ -221,8 +221,8 @@ export default function Map({ restaurants }) {
       const map = L.map(mapRef.current, { zoomControl: true, scrollWheelZoom: false })
         .setView([39.9150, 32.8400], 13)
 
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; OpenStreetMap &copy; CARTO', maxZoom: 19,
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors', maxZoom: 19,
       }).addTo(map)
 
       window._markers = {}
