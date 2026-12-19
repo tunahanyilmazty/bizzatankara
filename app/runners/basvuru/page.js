@@ -67,7 +67,8 @@ function BasvuruForm() {
     '22kasim': '22 Kasım',
     '25kasim': '25 Kasım',
     '2aralik': '2 Aralık',
-        '6aralik': '6 Aralık',
+    '6aralik': '6 Aralık',
+    '20aralik': '20 Aralık',
   }
   const kosuLabel = KOSULAR[kosuRef] || null
   const isKosu = !!kosuLabel
