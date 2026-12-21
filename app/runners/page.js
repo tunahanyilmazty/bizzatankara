@@ -261,15 +261,44 @@ export default function RunnersPage() {
           </h2>
                     <div className="kosular-grid">
 
-                        {/* ROTA 043 */}
+            {/* ROTA 044 */}
             <div className="kosu-card yaklasan">
               <div className="kosu-badge badge-yaklasan">
                 <span className="badge-dot"></span>
                 Başvuru Açık
               </div>
+              <div className="kosu-rota">Rota #044</div>
+              <h3 className="kosu-title">Anıttepe Koşu Parkuru</h3>
+              <p className="kosu-desc">Anıttepe Koşu Parkuru&apos;nda gerçekleşecek akşam koşusu.</p>
+              <div className="kosu-stats">
+                <div className="kosu-stat">
+                  <span className="kosu-stat-val">23 Ara</span>
+                  <span className="kosu-stat-label">Tarih</span>
+                </div>
+                <div className="kosu-stat">
+                  <span className="kosu-stat-val">20.00</span>
+                  <span className="kosu-stat-label">Saat</span>
+                </div>
+                <div className="kosu-stat">
+                  <span className="kosu-stat-val">Çarşamba</span>
+                  <span className="kosu-stat-label">Gün</span>
+                </div>
+              </div>
+              <div className="kosu-divider"></div>
+              <a href="/runners/basvuru?kosu=23aralik" className="kosu-btn">
+                23 Aralık Koşusuna Katıl →
+              </a>
+            </div>
+
+            {/* ROTA 043 */}
+            <div className="kosu-card tamamlandi">
+              <div className="kosu-badge badge-tamamlandi">
+                <span className="badge-dot"></span>
+                Tamamlandı
+              </div>
               <div className="kosu-rota">Rota #043</div>
               <h3 className="kosu-title">30 Ağustos Zafer Parkı</h3>
-              <p className="kosu-desc">30 Ağustos Zafer Parkı&apos;nda gerçekleşecek pazar sabahı koşusu.</p>
+              <p className="kosu-desc">20 Aralık sabahı gerçekleştirilen koşumuz.</p>
               <div className="kosu-stats">
                 <div className="kosu-stat">
                   <span className="kosu-stat-val">20 Ara</span>
@@ -279,25 +308,18 @@ export default function RunnersPage() {
                   <span className="kosu-stat-val">09.00</span>
                   <span className="kosu-stat-label">Saat</span>
                 </div>
-                <div className="kosu-stat">
-                  <span className="kosu-stat-val">Pazar</span>
-                  <span className="kosu-stat-label">Gün</span>
-                </div>
               </div>
-              <div className="kosu-divider"></div>
-              <a href="/runners/basvuru?kosu=20aralik" className="kosu-btn">
-                20 Aralık Koşusuna Katıl →
-              </a>
-            </div>          
+            </div>
+
             {/* ROTA 040 */}
-            <div className="kosu-card yaklasan">
-              <div className="kosu-badge badge-yaklasan">
+            <div className="kosu-card tamamlandi">
+              <div className="kosu-badge badge-tamamlandi">
                 <span className="badge-dot"></span>
-                Başvuru Açık
+                Tamamlandı
               </div>
               <div className="kosu-rota">Rota #040</div>
               <h3 className="kosu-title">Anıttepe → Emek Run &amp; Community Burger Club</h3>
-              <p className="kosu-desc">Anıttepe&apos;den başlayıp Emek&apos;te Community Burger Club ile tamamlanan koşu. Seçilen katılımcılara buluşma noktası paylaşılacak.</p>
+              <p className="kosu-desc">6 Aralık sabahı gerçekleştirilen koşumuz.</p>
               <div className="kosu-stats">
                 <div className="kosu-stat">
                   <span className="kosu-stat-val">6 Ara</span>
@@ -307,21 +329,8 @@ export default function RunnersPage() {
                   <span className="kosu-stat-val">09.00</span>
                   <span className="kosu-stat-label">Saat</span>
                 </div>
-                <div className="kosu-stat">
-                  <span className="kosu-stat-val">Pazar</span>
-                  <span className="kosu-stat-label">Gün</span>
-                </div>
               </div>
-              <div className="kosu-divider"></div>
-              <div className="gizli-note">
-                <div className="gizli-note-dot"></div>
-                Buluşma noktası seçilen katılımcılarla paylaşılacak
-              </div>
-              <a href="/runners/basvuru?kosu=6aralik" className="kosu-btn">
-                6 Aralık Koşusuna Katıl →
-              </a>
             </div>
-
             {/* ROTA 039 */}
             <div className="kosu-card tamamlandi">
               <div className="kosu-badge badge-tamamlandi">

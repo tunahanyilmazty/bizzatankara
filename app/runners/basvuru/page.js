@@ -69,6 +69,7 @@ function BasvuruForm() {
     '2aralik': '2 Aralık',
     '6aralik': '6 Aralık',
     '20aralik': '20 Aralık',
+    '23aralik': '23 Aralık',
   }
   const kosuLabel = KOSULAR[kosuRef] || null
   const isKosu = !!kosuLabel
@@ -120,6 +121,13 @@ function BasvuruForm() {
     const { error: err } = await supabase.from('runners_applications').insert(insertData)
     setLoading(false)
     if (err) { setError('Bir hata oluştu, tekrar deneyin.'); return }
+    try {
+      fetch('/api/sheets', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ katilim_tipi: katilimTipi || 'yeni', ...insertData }),
+      })
+    } catch (e) {}
     setDone(true)
   }
 
