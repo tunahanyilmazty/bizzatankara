@@ -471,6 +471,13 @@ export default function AglacClient() {
       return
     }
     try {
+      fetch('/api/sheets', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tur: 'hediye', ad: isim.slice(0, 60) }),
+      })
+    } catch {}
+    try {
       localStorage.setItem(LS_HEDIYE, isim)
     } catch {}
     setHKayitli(isim)
