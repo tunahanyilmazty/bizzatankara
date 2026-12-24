@@ -7,6 +7,11 @@ const nextConfig = {
         destination: '/runners',
         permanent: false,
       },
+      {
+        source: '/runners/aglac',
+        destination: '/runners/2026',
+        permanent: false,
+      },
     ]
   },
 }

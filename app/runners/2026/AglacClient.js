@@ -473,7 +473,7 @@ async function hikayeCiz(suslar, benimIdler) {
   ctx.font = '800 54px Poppins, sans-serif'
   ctx.fillText(suslar.length > 0 ? `${suslar.length} anı asıldı. Sen de as.` : 'Sen de anını as', W / 2, 1735)
 
-  const url = 'bizzatankara.com/runners/aglac'
+  const url = 'bizzatankara.com/runners/2026'
   ctx.font = '600 32px "DM Sans", sans-serif'
   const uw = ctx.measureText(url).width + 72
   yuvarlakDikdortgen(ctx, (W - uw) / 2, 1762, uw, 70, 35)

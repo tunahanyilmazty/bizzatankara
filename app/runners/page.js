@@ -288,7 +288,7 @@ export default function RunnersPage() {
               <a href="/runners/basvuru?kosu=30aralik" className="kosu-btn">
                 30 Aralık Koşusuna Katıl →
               </a>
-              <a href="/runners/aglac" className="kosu-btn" style={{ marginTop: '12px' }}>
+              <a href="/runners/2026" className="kosu-btn" style={{ marginTop: '12px' }}>
                 🎄 Yılbaşı Ağacına Anını As →
               </a>
             </div>
