@@ -520,7 +520,7 @@ export default function AglacClient() {
         .ag-btn-o{background:transparent;color:rgba(250,247,242,0.85);border-color:rgba(45,111,255,0.35)}
         .ag-btn-o:hover{background:rgba(45,111,255,0.12);color:#fff}
         .ag-note{font-size:0.8rem;color:rgba(45,111,255,0.85);text-align:center;margin-top:2px;line-height:1.5}
-        .ag-card{max-width:520px;margin:48px auto 0;padding:0 16px}
+        .ag-card{max-width:520px;margin:28px auto 0;padding:0 16px}
         .ag-box{background:#0D0D20;border:1px solid rgba(45,111,255,0.2);border-radius:24px;padding:32px;position:relative;overflow:hidden}
         .ag-box::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#120a94,#2D6FFF)}
         .ag-box h2{font-family:'Poppins',sans-serif;font-weight:800;font-size:1.3rem;letter-spacing:-0.02em;margin-bottom:8px}
@@ -566,6 +566,30 @@ export default function AglacClient() {
             Sıcak çikolatalar bizden 🍫
           </p>
         </header>
+
+        <section className="ag-card">
+          <div className="ag-box">
+            <h2>🎁 Hediyeleşme</h2>
+            <p>
+              Yılın son koşusunda hediyeleşmeye katılmak istersen adını bırak. Detayları
+              koşudan önce sana ileteceğiz.
+            </p>
+            {hKayitli ? (
+              <div className="ag-ok">Tamam {hKayitli}, hediyeleşme listesindesin 🎁</div>
+            ) : (
+              <form onSubmit={hediyeKatil}>
+                <div className="ag-field">
+                  <label htmlFor="ag-hadi">Adın</label>
+                  <input id="ag-hadi" type="text" value={hAd} onChange={e => setHAd(e.target.value)} placeholder="Adın (soyadın isteğe bağlı)" maxLength={60} />
+                </div>
+                <button type="submit" className="ag-btn" disabled={hBusy}>
+                  {hBusy ? 'Kaydediliyor...' : 'Hediyeleşmeye Katıl →'}
+                </button>
+                {hDurum && <div className="ag-err">{hDurum}</div>}
+              </form>
+            )}
+          </div>
+        </section>
 
         <div className="ag-treewrap">
           <div className="ag-tree">
@@ -638,29 +662,6 @@ export default function AglacClient() {
           )}
         </div>
 
-        <section className="ag-card">
-          <div className="ag-box">
-            <h2>🎁 Hediyeleşme</h2>
-            <p>
-              Yılın son koşusunda hediyeleşmeye katılmak istersen adını bırak. Detayları
-              koşudan önce sana ileteceğiz.
-            </p>
-            {hKayitli ? (
-              <div className="ag-ok">Tamam {hKayitli}, hediyeleşme listesindesin 🎁</div>
-            ) : (
-              <form onSubmit={hediyeKatil}>
-                <div className="ag-field">
-                  <label htmlFor="ag-hadi">Adın</label>
-                  <input id="ag-hadi" type="text" value={hAd} onChange={e => setHAd(e.target.value)} placeholder="Adın (soyadın isteğe bağlı)" maxLength={60} />
-                </div>
-                <button type="submit" className="ag-btn" disabled={hBusy}>
-                  {hBusy ? 'Kaydediliyor...' : 'Hediyeleşmeye Katıl →'}
-                </button>
-                {hDurum && <div className="ag-err">{hDurum}</div>}
-              </form>
-            )}
-          </div>
-        </section>
 
         <div className="ag-foot">
           Run Beyond Running — Ankara<br />
