@@ -261,18 +261,18 @@ export default function RunnersPage() {
           </h2>
                     <div className="kosular-grid">
 
-            {/* ROTA 044 */}
+            {/* ROTA 045 */}
             <div className="kosu-card yaklasan">
               <div className="kosu-badge badge-yaklasan">
                 <span className="badge-dot"></span>
                 Başvuru Açık
               </div>
-              <div className="kosu-rota">Rota #044</div>
-              <h3 className="kosu-title">Anıttepe Koşu Parkuru</h3>
-              <p className="kosu-desc">Anıttepe Koşu Parkuru&apos;nda gerçekleşecek akşam koşusu.</p>
+              <div className="kosu-rota">Rota #045</div>
+              <h3 className="kosu-title">Yılın Son Koşusu</h3>
+              <p className="kosu-desc">Yılın son koşusunda buluşuyoruz. Sıcak çikolatalar bizden, ayrıca yılbaşı ağacımıza koşudan anılarını asabilirsin.</p>
               <div className="kosu-stats">
                 <div className="kosu-stat">
-                  <span className="kosu-stat-val">23 Ara</span>
+                  <span className="kosu-stat-val">30 Ara</span>
                   <span className="kosu-stat-label">Tarih</span>
                 </div>
                 <div className="kosu-stat">
@@ -285,9 +285,33 @@ export default function RunnersPage() {
                 </div>
               </div>
               <div className="kosu-divider"></div>
-              <a href="/runners/basvuru?kosu=23aralik" className="kosu-btn">
-                23 Aralık Koşusuna Katıl →
+              <a href="/runners/basvuru?kosu=30aralik" className="kosu-btn">
+                30 Aralık Koşusuna Katıl →
               </a>
+              <a href="/runners/aglac" className="kosu-btn" style={{ marginTop: '12px' }}>
+                🎄 Yılbaşı Ağacına Anını As →
+              </a>
+            </div>
+
+            {/* ROTA 044 */}
+            <div className="kosu-card tamamlandi">
+              <div className="kosu-badge badge-tamamlandi">
+                <span className="badge-dot"></span>
+                Tamamlandı
+              </div>
+              <div className="kosu-rota">Rota #044</div>
+              <h3 className="kosu-title">Anıttepe Koşu Parkuru</h3>
+              <p className="kosu-desc">23 Aralık akşamı gerçekleştirilen koşumuz.</p>
+              <div className="kosu-stats">
+                <div className="kosu-stat">
+                  <span className="kosu-stat-val">23 Ara</span>
+                  <span className="kosu-stat-label">Tarih</span>
+                </div>
+                <div className="kosu-stat">
+                  <span className="kosu-stat-val">20.00</span>
+                  <span className="kosu-stat-label">Saat</span>
+                </div>
+              </div>
             </div>
 
             {/* ROTA 043 */}
