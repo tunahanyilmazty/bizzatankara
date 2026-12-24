@@ -10,34 +10,92 @@ const FOTO_KENAR = 640
 const LS_KEY = 'aglac_benim'
 const LS_HEDIYE = 'aglac_hediye_ad'
 
-// Ağaç geometrisi: 100 x 120 birimlik alan
+// ───────── Ağaç geometrisi: 100 x 120 birimlik alan ─────────
 const TIERS = [
-  { apex: 10, bottom: 46, hw: 24 },
-  { apex: 30, bottom: 76, hw: 34 },
-  { apex: 52, bottom: 106, hw: 46 },
+  { apex: 10, bottom: 38, hw: 18 },
+  { apex: 26, bottom: 62, hw: 28 },
+  { apex: 46, bottom: 86, hw: 38 },
+  { apex: 66, bottom: 108, hw: 48 },
 ]
+
+// Her katman: dalgalı alt kenarlı gövde yolu + kar kenarı yolu
+function katmanYolu(t) {
+  const n = Math.max(4, Math.round(t.hw / 4.5))
+  const L = 50 - t.hw
+  const R = 50 + t.hw
+  const adim = (R - L) / n
+  let hem = ''
+  for (let i = 0; i < n; i++) {
+    const xm = R - adim * (i + 0.5)
+    const x1 = R - adim * (i + 1)
+    hem += ` Q${xm.toFixed(2)} ${t.bottom + 3} ${x1.toFixed(2)} ${t.bottom}`
+  }
+  return {
+    fill: `M50 ${t.apex} L${R} ${t.bottom}${hem} Z`,
+    hem: `M${R} ${t.bottom}${hem}`,
+    isik: `M50 ${t.apex} L${L} ${t.bottom} L50 ${t.bottom} Z`,
+  }
+}
+const KATMANLAR = TIERS.map(katmanYolu)
+
+// Işık zincirleri: her katmanda bir sarkma ve üstünde ampuller
+const AMPUL_RENK = ['#ffd45a', '#ff6b6b', '#5ab0ff', '#ffffff', '#8affc1']
+const ZINCIRLER = TIERS.map((t, i) => {
+  const ym = t.apex + (t.bottom - t.apex) * 0.56
+  const hwm = (t.hw * (ym - t.apex)) / (t.bottom - t.apex) * 0.9
+  const x0 = 50 - hwm
+  const x2 = 50 + hwm
+  const cy = ym + 13
+  const adet = 5 + i
+  const ampuller = []
+  for (let k = 1; k <= adet; k++) {
+    const u = k / (adet + 1)
+    const x = (1 - u) * (1 - u) * x0 + 2 * (1 - u) * u * 50 + u * u * x2
+    const y = (1 - u) * (1 - u) * ym + 2 * (1 - u) * u * cy + u * u * ym
+    ampuller.push({ x, y, c: AMPUL_RENK[(k + i) % AMPUL_RENK.length] })
+  }
+  return { d: `M${x0.toFixed(2)} ${ym.toFixed(2)} Q50 ${cy.toFixed(2)} ${x2.toFixed(2)} ${ym.toFixed(2)}`, ampuller }
+})
+
+// Uzaktaki çamlar (derinlik için)
+const UZAK_CAMLAR = [
+  'M-2 114 L5 90 L12 114 Z', 'M8 114 L15 96 L22 114 Z',
+  'M80 114 L86 94 L93 114 Z', 'M90 114 L97 88 L104 114 Z',
+]
+
+const HEDIYELER = [
+  [14, 107, 10, 8, '#2D6FFF'],
+  [25, 110, 7, 6, '#c0392b'],
+  [72, 108, 9, 7.5, '#120a94'],
+  [82, 111, 6, 5, '#2a8f5a'],
+]
+
+const YILDIZ_YOLU =
+  'M50 2.4 L52.5 7.4 L58 8.2 L54 12 L55 17.4 L50 14.8 L45 17.4 L46 12 L42 8.2 L47.5 7.4 Z'
 
 function icerideMi(x, y, m) {
   return TIERS.some(
     t =>
       y >= t.apex + 6 &&
-      y <= t.bottom - m * 0.6 &&
-      Math.abs(x - 50) <= (t.hw * (y - t.apex)) / (t.bottom - t.apex) - m
+      y <= t.bottom - m * 0.5 &&
+      Math.abs(x - 50) <= (t.hw * (y - t.apex)) / (t.bottom - t.apex) - m * 0.8
   )
 }
 
-// Süs çapı (100 birim genişlik üzerinden). Süs arttıkça küçülür.
-function susCapi(n) {
-  return n <= 24 ? 12 : n <= 48 ? 10 : 8
+// Polaroid genişliği (100 birim genişlik üzerinden). Sayı arttıkça küçülür.
+function polW(n) {
+  // sayı arttıkça polaroidler kademesiz küçülür (ağaç alanı sabit)
+  return Math.max(3.5, Math.min(19, +(78 / Math.sqrt(Math.max(n, 1))).toFixed(2)))
 }
 
 function yeniKonum(mevcut) {
-  const r = susCapi(mevcut.length + 1) / 2
+  const w = polW(mevcut.length + 1)
+  const r = w * 0.55
   let en = null
   let enUzak = -1
-  for (let i = 0; i < 90; i++) {
-    const x = 6 + Math.random() * 88
-    const y = 12 + Math.random() * 94
+  for (let i = 0; i < 120; i++) {
+    const x = 8 + Math.random() * 84
+    const y = 14 + Math.random() * 90
     if (!icerideMi(x, y, r)) continue
     let d = Infinity
     for (const s of mevcut) {
@@ -48,9 +106,26 @@ function yeniKonum(mevcut) {
       en = { x, y }
     }
   }
-  if (!en) en = { x: 50, y: 70 }
+  if (!en) en = { x: 50, y: 78 }
   return { x: +(en.x / 100).toFixed(4), y: +(en.y / 120).toFixed(4) }
 }
+
+// Her polaroid'in hafif eğimi (id'den türetilir, herkes için aynı)
+function egim(id) {
+  let h = 0
+  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0
+  return ((Math.abs(h) % 17) - 8) * 0.9
+}
+
+// Kar tanesi ayarları (sabit, sunucu ve tarayıcı aynı üretir)
+const KARLAR = Array.from({ length: 42 }, (_, i) => ({
+  left: (i * 47) % 100,
+  boy: 2 + ((i * 13) % 4),
+  sure: 9 + ((i * 7) % 10),
+  gecikme: -((i * 5) % 14),
+  kayma: ((i * 11) % 60) - 30,
+  opak: 0.35 + ((i * 3) % 5) * 0.1,
+}))
 
 function fotoUrl(path) {
   return supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl
@@ -99,6 +174,32 @@ async function resmiAc(file) {
   }
 }
 
+// Siyah beyaz: hafif kontrastlı gri tonlama
+function griYapCanvas(c) {
+  const ctx = c.getContext('2d')
+  const d = ctx.getImageData(0, 0, c.width, c.height)
+  const p = d.data
+  for (let i = 0; i < p.length; i += 4) {
+    let g = 0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2]
+    g = (g - 128) * 1.1 + 128
+    g = g < 0 ? 0 : g > 255 ? 255 : g
+    p[i] = p[i + 1] = p[i + 2] = g
+  }
+  ctx.putImageData(d, 0, 0)
+}
+
+function griResim(img) {
+  if (!img) return null
+  const c = document.createElement('canvas')
+  c.width = img.naturalWidth
+  c.height = img.naturalHeight
+  c.getContext('2d').drawImage(img, 0, 0)
+  try {
+    griYapCanvas(c)
+  } catch {}
+  return c
+}
+
 // Fotoğrafı ortadan kare kırpıp küçültür
 async function kucult(file) {
   const { src, w, h } = await resmiAc(file)
@@ -109,6 +210,7 @@ async function kucult(file) {
   c.height = hedef
   const ctx = c.getContext('2d')
   ctx.drawImage(src, (w - kenar) / 2, (h - kenar) / 2, kenar, kenar, 0, 0, hedef, hedef)
+  griYapCanvas(c)
   return new Promise((res, rej) => {
     c.toBlob(b => (b ? res(b) : rej(new Error('Fotoğraf işlenemedi'))), 'image/jpeg', 0.82)
   })
@@ -124,17 +226,152 @@ function resimYukle(url) {
   })
 }
 
-function yildiz(ctx, cx, cy, R, r) {
+// ───────── Hikaye görseli (canvas) ─────────
+function yuvarlakDikdortgen(ctx, x, y, w, h, r) {
   ctx.beginPath()
-  for (let i = 0; i < 10; i++) {
-    const a = -Math.PI / 2 + (i * Math.PI) / 5
-    const rad = i % 2 === 0 ? R : r
-    const px = cx + Math.cos(a) * rad
-    const py = cy + Math.sin(a) * rad
-    if (i === 0) ctx.moveTo(px, py)
-    else ctx.lineTo(px, py)
-  }
+  ctx.moveTo(x + r, y)
+  ctx.arcTo(x + w, y, x + w, y + h, r)
+  ctx.arcTo(x + w, y + h, x, y + h, r)
+  ctx.arcTo(x, y + h, x, y, r)
+  ctx.arcTo(x, y, x + w, y, r)
   ctx.closePath()
+}
+
+function agacCiz(ctx, ox, oy, S) {
+  ctx.save()
+  ctx.translate(ox, oy)
+  ctx.scale(S, S)
+
+  // mavi parıltı
+  const gl = ctx.createRadialGradient(50, 66, 4, 50, 66, 64)
+  gl.addColorStop(0, 'rgba(45,111,255,0.26)')
+  gl.addColorStop(1, 'rgba(45,111,255,0)')
+  ctx.fillStyle = gl
+  ctx.fillRect(-30, -20, 160, 170)
+
+  // uzak çamlar
+  ctx.fillStyle = 'rgba(8,34,28,0.8)'
+  UZAK_CAMLAR.forEach(d => ctx.fill(new Path2D(d)))
+
+  // kar zemin
+  const zg = ctx.createLinearGradient(0, 108, 0, 122)
+  zg.addColorStop(0, '#f2f7ff')
+  zg.addColorStop(1, '#8fa9e6')
+  ctx.fillStyle = zg
+  ctx.beginPath()
+  ctx.ellipse(50, 116, 62, 8.5, 0, 0, Math.PI * 2)
+  ctx.fill()
+
+  // hediye kutuları
+  const kutu = (x, y, w, h, renk) => {
+    ctx.fillStyle = renk
+    ctx.fillRect(x, y, w, h)
+    ctx.fillStyle = '#ffd45a'
+    ctx.fillRect(x + w / 2 - 0.7, y, 1.4, h)
+    ctx.fillRect(x, y + h / 2 - 0.7, w, 1.4)
+    ctx.beginPath()
+    ctx.arc(x + w / 2, y - 0.4, 1.3, 0, Math.PI * 2)
+    ctx.fill()
+  }
+  HEDIYELER.forEach(([x, y, w, h, c]) => kutu(x, y, w, h, c))
+
+  // gövde
+  ctx.fillStyle = '#5a3a1e'
+  ctx.fillRect(44, 104, 12, 12)
+
+  // katmanlar (alttan üste)
+  for (let i = TIERS.length - 1; i >= 0; i--) {
+    const t = TIERS[i]
+    const g = ctx.createLinearGradient(0, t.apex, 0, t.bottom + 3)
+    g.addColorStop(0, i % 2 ? '#1f8a52' : '#1a7345')
+    g.addColorStop(1, '#0a3320')
+    ctx.fillStyle = g
+    ctx.fill(new Path2D(KATMANLAR[i].fill))
+    ctx.fillStyle = 'rgba(255,255,255,0.06)'
+    ctx.fill(new Path2D(KATMANLAR[i].isik))
+    ctx.strokeStyle = 'rgba(232,242,255,0.85)'
+    ctx.lineWidth = 1.3
+    ctx.lineCap = 'round'
+    ctx.stroke(new Path2D(KATMANLAR[i].hem))
+
+    // ışık zinciri
+    const z = ZINCIRLER[i]
+    ctx.strokeStyle = 'rgba(5,25,16,0.9)'
+    ctx.lineWidth = 0.45
+    ctx.stroke(new Path2D(z.d))
+    z.ampuller.forEach(a => {
+      ctx.save()
+      ctx.shadowColor = a.c
+      ctx.shadowBlur = S * 2.2
+      ctx.fillStyle = a.c
+      ctx.beginPath()
+      ctx.arc(a.x, a.y, 0.95, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.restore()
+    })
+  }
+
+  // yıldız
+  ctx.save()
+  ctx.shadowColor = '#ffd45a'
+  ctx.shadowBlur = S * 5
+  ctx.fillStyle = '#ffd45a'
+  ctx.fill(new Path2D(YILDIZ_YOLU))
+  ctx.restore()
+
+  ctx.restore()
+}
+
+function polaroidCiz(ctx, img, cx, cy, w, rot, ben, ad) {
+  const pad = w * 0.05
+  const alt = w * 0.17
+  const ic = w * 0.9
+  const h = pad + ic + alt
+  ctx.save()
+  ctx.translate(cx, cy)
+  ctx.rotate((rot * Math.PI) / 180)
+  ctx.shadowColor = ben ? 'rgba(255,212,90,0.85)' : 'rgba(0,0,0,0.55)'
+  ctx.shadowBlur = ben ? w * 0.22 : w * 0.14
+  ctx.shadowOffsetY = ben ? 0 : w * 0.05
+  ctx.fillStyle = '#fdfbf6'
+  ctx.fillRect(-w / 2, -h / 2, w, h)
+  ctx.shadowColor = 'transparent'
+  ctx.shadowBlur = 0
+  ctx.shadowOffsetY = 0
+
+  ctx.save()
+  ctx.beginPath()
+  ctx.rect(-w / 2 + pad, -h / 2 + pad, ic, ic)
+  ctx.clip()
+  if (img) ctx.drawImage(img, -w / 2 + pad, -h / 2 + pad, ic, ic)
+  else {
+    ctx.fillStyle = '#120a94'
+    ctx.fillRect(-w / 2 + pad, -h / 2 + pad, ic, ic)
+  }
+  ctx.restore()
+
+  if (ben) {
+    ctx.strokeStyle = '#ffd45a'
+    ctx.lineWidth = Math.max(2, w * 0.012)
+    ctx.strokeRect(-w / 2, -h / 2, w, h)
+  }
+
+  // toplu iğne
+  ctx.fillStyle = '#ffd45a'
+  ctx.beginPath()
+  ctx.arc(0, -h / 2 + w * 0.012, Math.max(3, w * 0.03), 0, Math.PI * 2)
+  ctx.fill()
+
+  if (ad) {
+    ctx.textAlign = 'center'
+    ctx.fillStyle = '#1A1208'
+    ctx.font = `700 ${w * 0.072}px Poppins, sans-serif`
+    ctx.fillText(ad, 0, h / 2 - alt * 0.52)
+    ctx.fillStyle = '#7A6A5A'
+    ctx.font = `500 ${w * 0.038}px "DM Sans", sans-serif`
+    ctx.fillText('bizzat runners · Aralık 2026', 0, h / 2 - alt * 0.16)
+  }
+  ctx.restore()
 }
 
 // 1080 x 1920 hikaye görseli
@@ -148,130 +385,109 @@ async function hikayeCiz(suslar, benimIdler) {
 
   try {
     await document.fonts.load('800 80px Poppins')
-    await document.fonts.load('400 40px "DM Sans"')
+    await document.fonts.load('700 40px Poppins')
+    await document.fonts.load('500 30px "DM Sans"')
   } catch {}
 
-  // arka plan
+  const benim = [...suslar].reverse().find(s => benimIdler.has(s.id)) || null
+
+  // gece gökyüzü
   const bg = ctx.createLinearGradient(0, 0, 0, H)
-  bg.addColorStop(0, '#090915')
-  bg.addColorStop(0.55, '#0c1140')
-  bg.addColorStop(1, '#120a94')
+  bg.addColorStop(0, '#070713')
+  bg.addColorStop(0.5, '#0a1236')
+  bg.addColorStop(1, '#13189e')
   ctx.fillStyle = bg
   ctx.fillRect(0, 0, W, H)
 
-  // yıldızlar
-  let seed = 7
+  // aurora
+  const au1 = ctx.createRadialGradient(300, 260, 10, 300, 260, 620)
+  au1.addColorStop(0, 'rgba(45,111,255,0.35)')
+  au1.addColorStop(1, 'rgba(45,111,255,0)')
+  ctx.fillStyle = au1
+  ctx.fillRect(0, 0, W, 1000)
+  const au2 = ctx.createRadialGradient(820, 180, 10, 820, 180, 520)
+  au2.addColorStop(0, 'rgba(130,80,255,0.28)')
+  au2.addColorStop(1, 'rgba(130,80,255,0)')
+  ctx.fillStyle = au2
+  ctx.fillRect(0, 0, W, 900)
+
+  // yıldızlar ve kar
+  let seed = 11
   const rnd = () => {
     seed = (seed * 16807) % 2147483647
     return seed / 2147483647
   }
-  for (let i = 0; i < 90; i++) {
-    ctx.fillStyle = `rgba(255,255,255,${0.15 + rnd() * 0.5})`
+  for (let i = 0; i < 110; i++) {
+    ctx.fillStyle = `rgba(255,255,255,${0.15 + rnd() * 0.55})`
     ctx.beginPath()
-    ctx.arc(rnd() * W, rnd() * H * 0.8, 1 + rnd() * 2.4, 0, Math.PI * 2)
+    ctx.arc(rnd() * W, rnd() * H, 1 + rnd() * 2.8, 0, Math.PI * 2)
     ctx.fill()
   }
 
-  // üst yazı
+  // ağaç + tüm polaroidler (herkesin anısı)
+  const S = 9
+  const ox = (W - 100 * S) / 2
+  const oy = 560
+  agacCiz(ctx, ox, oy, S)
+
+  const cap = polW(suslar.length)
+  const resimler = (await Promise.all(suslar.map(s => resimYukle(fotoUrl(s.foto))))).map(griResim)
+  // kendi anısı en üstte çizilsin
+  const sirali = suslar.map((s, i) => ({ s, i })).sort((x, y) => Number(benimIdler.has(x.s.id)) - Number(benimIdler.has(y.s.id)))
+  sirali.forEach(({ s, i }) => {
+    polaroidCiz(ctx, resimler[i], ox + s.x * 100 * S, oy + s.y * 120 * S, cap * S, egim(s.id), benimIdler.has(s.id), null)
+  })
+
+  // marka
+  ctx.textAlign = 'left'
+  ctx.font = '800 66px Poppins, sans-serif'
+  const a = 'bizzat '
+  const b = 'runners'
+  const wa = ctx.measureText(a).width
+  const wb = ctx.measureText(b).width
+  const bx = (W - wa - wb) / 2
+  ctx.fillStyle = '#FAF7F2'
+  ctx.fillText(a, bx, 170)
+  ctx.fillStyle = '#2D6FFF'
+  ctx.fillText(b, bx + wa, 170)
+
   ctx.textAlign = 'center'
-  ctx.fillStyle = '#2D6FFF'
-  ctx.font = '700 34px Poppins, sans-serif'
-  ctx.fillText('R O T A  # 0 4 5', W / 2, 190)
+  ctx.fillStyle = 'rgba(250,247,242,0.5)'
+  ctx.font = '500 32px "DM Sans", sans-serif'
+  ctx.fillText('Ankara merkezli koşu odaklı komünite', W / 2, 222)
+
   ctx.fillStyle = '#FAF7F2'
-  ctx.font = '800 84px Poppins, sans-serif'
-  ctx.fillText('Yılın Son Koşusu', W / 2, 290)
-  ctx.fillStyle = 'rgba(250,247,242,0.6)'
-  ctx.font = '400 38px "DM Sans", sans-serif'
-  ctx.fillText('30 Aralık · 20.00', W / 2, 352)
+  ctx.font = '800 96px Poppins, sans-serif'
+  if (benim) {
+    ctx.fillText('Bizim anılarımız', W / 2, 345)
+    ctx.fillStyle = '#2D6FFF'
+    ctx.fillText('burada ölümsüz.', W / 2, 447)
+  } else {
+    ctx.fillText('Hatıralarımız', W / 2, 345)
+    ctx.fillStyle = '#2D6FFF'
+    ctx.fillText('ağaçta asılı.', W / 2, 447)
+  }
 
-  // ağaç
-  const S = 9.6
-  const ox = 60
-  const oy = 410
-  const px = x => ox + x * S
-  const py = y => oy + y * S
+  // alt çağrı
+  ctx.fillStyle = '#FAF7F2'
+  ctx.font = '800 54px Poppins, sans-serif'
+  ctx.fillText(suslar.length > 0 ? `${suslar.length} anı asıldı. Sen de as.` : 'Sen de anını as', W / 2, 1735)
 
-  ctx.save()
-  ctx.shadowColor = 'rgba(45,111,255,0.45)'
-  ctx.shadowBlur = 60
-  ctx.fillStyle = '#5a3a1e'
-  ctx.fillRect(px(44), py(104), 12 * S, 14 * S)
-  ctx.restore()
-
-  TIERS.forEach((t, i) => {
-    const g = ctx.createLinearGradient(0, py(t.apex), 0, py(t.bottom))
-    g.addColorStop(0, i % 2 ? '#1c7a4a' : '#17663f')
-    g.addColorStop(1, '#0c3b24')
-    ctx.fillStyle = g
-    ctx.beginPath()
-    ctx.moveTo(px(50), py(t.apex))
-    ctx.lineTo(px(50 + t.hw), py(t.bottom))
-    ctx.lineTo(px(50 - t.hw), py(t.bottom))
-    ctx.closePath()
-    ctx.fill()
-    ctx.strokeStyle = 'rgba(255,255,255,0.08)'
-    ctx.lineWidth = 3
-    ctx.stroke()
-  })
-
-  ctx.save()
-  ctx.shadowColor = '#ffd45a'
-  ctx.shadowBlur = 40
-  ctx.fillStyle = '#ffd45a'
-  yildiz(ctx, px(50), py(8), 5.2 * S, 2.2 * S)
+  const url = 'bizzatankara.com/runners/aglac'
+  ctx.font = '600 32px "DM Sans", sans-serif'
+  const uw = ctx.measureText(url).width + 72
+  yuvarlakDikdortgen(ctx, (W - uw) / 2, 1762, uw, 70, 35)
+  ctx.fillStyle = 'rgba(45,111,255,0.18)'
   ctx.fill()
-  ctx.restore()
-
-  // süsler: önce diğerleri, sonra benimkiler üstte
-  const cap = susCapi(suslar.length)
-  const sirali = [...suslar].sort(
-    (a, b) => (benimIdler.has(a.id) ? 1 : 0) - (benimIdler.has(b.id) ? 1 : 0)
-  )
-  const resimler = await Promise.all(sirali.map(s => resimYukle(fotoUrl(s.foto))))
-
-  sirali.forEach((s, i) => {
-    const benim = benimIdler.has(s.id)
-    const r = ((benim ? cap * 1.3 : cap) / 2) * S
-    const cx = px(s.x * 100)
-    const cy = py(s.y * 120)
-    ctx.save()
-    if (benim) {
-      ctx.shadowColor = '#ffd45a'
-      ctx.shadowBlur = 50
-    } else {
-      ctx.shadowColor = 'rgba(0,0,0,0.45)'
-      ctx.shadowBlur = 14
-    }
-    ctx.beginPath()
-    ctx.arc(cx, cy, r + (benim ? 8 : 4), 0, Math.PI * 2)
-    ctx.fillStyle = benim ? '#ffd45a' : '#FAF7F2'
-    ctx.fill()
-    ctx.restore()
-
-    ctx.save()
-    ctx.beginPath()
-    ctx.arc(cx, cy, r, 0, Math.PI * 2)
-    ctx.clip()
-    const img = resimler[i]
-    if (img) {
-      ctx.drawImage(img, cx - r, cy - r, r * 2, r * 2)
-    } else {
-      ctx.fillStyle = '#120a94'
-      ctx.fillRect(cx - r, cy - r, r * 2, r * 2)
-    }
-    ctx.restore()
-  })
-
-  // alt yazı
+  ctx.strokeStyle = '#2D6FFF'
+  ctx.lineWidth = 2.5
+  ctx.stroke()
   ctx.fillStyle = '#FAF7F2'
-  ctx.font = '800 64px Poppins, sans-serif'
-  ctx.fillText('bizzat runners', W / 2, 1700)
-  ctx.fillStyle = '#2D6FFF'
-  ctx.font = '600 34px "DM Sans", sans-serif'
-  ctx.fillText('Yılbaşı Ağacımız · @bizzatrunners', W / 2, 1760)
-  ctx.fillStyle = 'rgba(250,247,242,0.45)'
-  ctx.font = '400 30px "DM Sans", sans-serif'
-  ctx.fillText('Run Beyond Running — Ankara', W / 2, 1815)
+  ctx.fillText(url, W / 2, 1807)
+
+  ctx.fillStyle = 'rgba(250,247,242,0.5)'
+  ctx.font = '500 26px "DM Sans", sans-serif'
+  ctx.fillText('@bizzatrunners · Ankara', W / 2, 1870)
 
   return new Promise((res, rej) => {
     c.toBlob(b => (b ? res(b) : rej(new Error('Görsel oluşturulamadı'))), 'image/png')
@@ -345,7 +561,7 @@ export default function AglacClient() {
   }, [dosya])
 
   const benimIdler = new Set(benim.map(b => b.id))
-  const cap = susCapi(suslar.length)
+  const cap = polW(suslar.length)
 
   function paneliKapat() {
     setPanel(false)
@@ -491,7 +707,7 @@ export default function AglacClient() {
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800;900&family=DM+Sans:wght@300;400;500;700&display=swap');
         *{box-sizing:border-box;margin:0;padding:0}
-        .ag{background:#090915;min-height:100vh;font-family:'DM Sans',sans-serif;color:#FAF7F2;overflow-x:hidden}
+        .ag{min-height:100vh;font-family:'DM Sans',sans-serif;color:#FAF7F2;overflow-x:hidden}
         .ag-nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 48px;height:64px;background:rgba(10,10,10,0.92);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,0.06)}
         .ag-logo{font-family:'Poppins',sans-serif;font-weight:800;font-size:1.1rem;letter-spacing:-0.02em;color:#FAF7F2;text-decoration:none}
         .ag-logo span{color:#2D6FFF}
@@ -508,11 +724,7 @@ export default function AglacClient() {
         .ag-treewrap{max-width:460px;margin:24px auto 0;padding:0 16px}
         .ag-tree{position:relative;width:100%;aspect-ratio:100/120}
         .ag-tree svg{position:absolute;inset:0;width:100%;height:100%}
-        .ag-sus{position:absolute;transform:translate(-50%,-50%);border-radius:50%;border:2.5px solid #FAF7F2;background:#120a94;padding:0;cursor:pointer;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,0.5);transition:transform .18s}
-        .ag-sus:hover{transform:translate(-50%,-50%) scale(1.25);z-index:5}
-        .ag-sus img{width:100%;height:100%;object-fit:cover;display:block}
-        .ag-sus.ben{border-color:#ffd45a;box-shadow:0 0 0 3px rgba(255,212,90,0.35),0 2px 12px rgba(0,0,0,0.5)}
-        .ag-count{text-align:center;font-size:0.82rem;color:rgba(250,247,242,0.45);margin-top:6px}
+        .ag-count{text-align:center;font-size:0.82rem;color:rgba(250,247,242,0.55);margin-top:30px}
         .ag-actions{display:flex;flex-direction:column;gap:12px;max-width:420px;margin:22px auto 0;padding:0 16px}
         .ag-btn{width:100%;padding:16px;background:#120a94;color:#fff;border:1.5px solid #2D6FFF;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;transition:all .2s}
         .ag-btn:hover{background:#2D6FFF}
@@ -521,7 +733,7 @@ export default function AglacClient() {
         .ag-btn-o:hover{background:rgba(45,111,255,0.12);color:#fff}
         .ag-note{font-size:0.8rem;color:rgba(45,111,255,0.85);text-align:center;margin-top:2px;line-height:1.5}
         .ag-card{max-width:520px;margin:28px auto 0;padding:0 16px}
-        .ag-box{background:#0D0D20;border:1px solid rgba(45,111,255,0.2);border-radius:24px;padding:32px;position:relative;overflow:hidden}
+        .ag-box{background:rgba(13,13,32,0.72);backdrop-filter:blur(10px);border:1px solid rgba(45,111,255,0.25);border-radius:24px;padding:32px;position:relative;overflow:hidden}
         .ag-box::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#120a94,#2D6FFF)}
         .ag-box h2{font-family:'Poppins',sans-serif;font-weight:800;font-size:1.3rem;letter-spacing:-0.02em;margin-bottom:8px}
         .ag-box p{font-size:0.9rem;color:rgba(250,247,242,0.55);line-height:1.7;margin-bottom:18px}
@@ -538,21 +750,50 @@ export default function AglacClient() {
         .ag-x{position:absolute;top:14px;right:14px;z-index:2;width:34px;height:34px;border-radius:50%;background:rgba(9,9,21,0.7);border:none;color:rgba(250,247,242,0.8);font-size:1.1rem;cursor:pointer}
         .ag-modal h3{font-family:'Poppins',sans-serif;font-weight:800;font-size:1.15rem;margin-bottom:16px;padding-right:24px}
         .ag-pick{display:block;width:100%;padding:20px;text-align:center;border:1.5px dashed rgba(45,111,255,0.45);border-radius:14px;color:rgba(250,247,242,0.7);font-size:0.92rem;cursor:pointer;margin-bottom:16px}
-        .ag-prev{width:150px;height:150px;border-radius:50%;object-fit:cover;border:3px solid #FAF7F2;display:block;margin:0 auto 16px;box-shadow:0 4px 24px rgba(45,111,255,0.35)}
+        .ag-prev{filter:grayscale(1) contrast(1.1);width:150px;height:150px;border-radius:50%;object-fit:cover;border:3px solid #FAF7F2;display:block;margin:0 auto 16px;box-shadow:0 4px 24px rgba(45,111,255,0.35)}
         .ag-check{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;background:rgba(18,10,148,0.15);border:1.5px solid rgba(45,111,255,0.15);border-radius:10px;margin-bottom:18px;font-size:0.82rem;color:rgba(250,247,242,0.65);line-height:1.5}
         .ag-check input{width:20px;height:20px;flex-shrink:0;accent-color:#2D6FFF;margin-top:1px}
-        .ag-big{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:16px;display:block;margin-bottom:14px}
+        .ag-big{filter:grayscale(1) contrast(1.1);width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:16px;display:block;margin-bottom:14px}
         .ag-who{font-family:'Poppins',sans-serif;font-weight:700;font-size:1.05rem}
         .ag-msg{font-size:0.92rem;color:rgba(250,247,242,0.7);line-height:1.6;margin-top:6px}
         .ag-del{margin-top:18px;background:none;border:1.5px solid rgba(224,80,80,0.5);color:#E05050;border-radius:10px;padding:11px 16px;font-family:inherit;font-size:0.88rem;cursor:pointer;width:100%}
         .ag-del:hover{background:rgba(224,80,80,0.1)}
-        @keyframes ag-tw{0%,100%{opacity:.35}50%{opacity:1}}
+
+        .ag{position:relative;background:linear-gradient(180deg,#070713 0%,#0a1236 55%,#0d1470 100%)}
+        .ag-scene{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+        .ag-aurora{position:absolute;filter:blur(40px);animation:ag-drift 16s ease-in-out infinite alternate}
+        .ag-aurora.a1{left:-10%;top:-8%;width:85%;height:55%;background:radial-gradient(closest-side,rgba(45,111,255,0.4),transparent)}
+        .ag-aurora.a2{right:-15%;top:2%;width:75%;height:45%;background:radial-gradient(closest-side,rgba(130,80,255,0.32),transparent);animation-delay:-6s}
+        @keyframes ag-drift{from{transform:translate3d(-4%,0,0) scale(1)}to{transform:translate3d(5%,4%,0) scale(1.1)}}
+        .ag-snow{position:absolute;top:0;border-radius:50%;background:#fff;animation:ag-fall linear infinite;will-change:transform}
+        @keyframes ag-fall{from{transform:translate3d(0,-6vh,0)}to{transform:translate3d(var(--dx),106vh,0)}}
+        .ag-hero,.ag-card,.ag-treewrap,.ag-actions,.ag-foot{position:relative;z-index:1}
+        .ag-pol{position:absolute;display:block;box-sizing:border-box;transform:translate(-50%,-50%) rotate(var(--rot));background:#fdfbf6;border:none;border-radius:2px;cursor:pointer;box-shadow:0 6px 14px rgba(0,0,0,0.55);transition:transform .2s}
+        .ag-pol::before{content:'';position:absolute;top:-3px;left:50%;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b8,#ffd45a 55%,#b8860b);box-shadow:0 1px 3px rgba(0,0,0,0.6)}
+        .ag-pol img{filter:grayscale(1) contrast(1.1);width:100%;aspect-ratio:1/1;object-fit:cover;display:block}
+        @media(hover:hover){.ag-pol:hover{transform:translate(-50%,-50%) rotate(var(--rot)) scale(1.12);z-index:9 !important}}
+        .ag-pol.ben{box-shadow:0 0 0 2px #ffd45a,0 0 22px rgba(255,212,90,0.65)}
+        .ag-star{transform-origin:50px 10px;animation:ag-star 3s ease-in-out infinite}
+        @keyframes ag-star{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+        @media(prefers-reduced-motion:reduce){.ag-snow,.ag-aurora,.ag-lamp,.ag-star{animation:none}}
+        @keyframes ag-tw{0%,100%{opacity:.4}50%{opacity:1}}
         .ag-lamp{animation:ag-tw 2.4s ease-in-out infinite}
         @media(min-width:640px){.ag-ov{align-items:center;padding:24px}.ag-modal{border-radius:24px}}
         @media(max-width:768px){.ag-nav{padding:0 20px}}
       `}</style>
 
       <div className="ag">
+        <div className="ag-scene" aria-hidden="true">
+          <div className="ag-aurora a1" />
+          <div className="ag-aurora a2" />
+          {KARLAR.map((k, i) => (
+            <i
+              key={i}
+              className="ag-snow"
+              style={{ left: `${k.left}%`, width: k.boy, height: k.boy, opacity: k.opak, animationDuration: `${k.sure}s`, animationDelay: `${k.gecikme}s`, '--dx': `${k.kayma}px` }}
+            />
+          ))}
+        </div>
         <nav className="ag-nav">
           <a href="/runners" className="ag-logo">bizzat <span>runners</span></a>
           <Link href="/runners" className="ag-back">← Geri dön</Link>
@@ -562,8 +803,7 @@ export default function AglacClient() {
           <div className="ag-tag">Rota #045 · Yılın Son Koşusu</div>
           <h1 className="ag-title">Yılbaşı <span className="ag-accent">Ağacı</span></h1>
           <p className="ag-sub">
-            <b>30 Aralık · 20.00.</b> Koşudan anını ağacımıza as, hikayende paylaş.
-            Sıcak çikolatalar bizden 🍫
+            Yıl boyu biriktirdiğimiz anılarımız artık <b>bizzat runners</b> ağacında! Sen de anını ağaca as.
           </p>
         </header>
 
@@ -571,8 +811,9 @@ export default function AglacClient() {
           <div className="ag-box">
             <h2>🎁 Hediyeleşme</h2>
             <p>
-              Yılın son koşusunda hediyeleşmeye katılmak istersen adını bırak. Detayları
-              koşudan önce sana ileteceğiz.
+              Yılın son koşusu olan 30 Aralık koşusunda hediyelerimizi birbirimizle
+              buluşturacağız. Katılmak istersen adını bırak. Üst limit 400₺. Detayları
+              paylaşacağız.
             </p>
             {hKayitli ? (
               <div className="ag-ok">Tamam {hKayitli}, hediyeleşme listesindesin 🎁</div>
@@ -593,52 +834,83 @@ export default function AglacClient() {
 
         <div className="ag-treewrap">
           <div className="ag-tree">
-            <svg viewBox="0 0 100 120" aria-hidden="true">
+            <svg viewBox="0 0 100 120" aria-hidden="true" style={{ overflow: 'visible' }}>
               <defs>
-                <linearGradient id="agT1" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stopColor="#1c7a4a" />
-                  <stop offset="1" stopColor="#0c3b24" />
+                <radialGradient id="agGl" cx="50%" cy="55%" r="55%">
+                  <stop offset="0" stopColor="rgba(45,111,255,0.3)" />
+                  <stop offset="1" stopColor="rgba(45,111,255,0)" />
+                </radialGradient>
+                <linearGradient id="agZemin" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stopColor="#f2f7ff" />
+                  <stop offset="1" stopColor="#8fa9e6" />
                 </linearGradient>
-                <linearGradient id="agT2" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stopColor="#17663f" />
-                  <stop offset="1" stopColor="#0a3320" />
-                </linearGradient>
-                <filter id="agGlow" x="-50%" y="-50%" width="200%" height="200%">
-                  <feGaussianBlur stdDeviation="2.2" />
+                {TIERS.map((t, i) => (
+                  <linearGradient key={i} id={`agK${i}`} x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stopColor={i % 2 ? '#1f8a52' : '#1a7345'} />
+                    <stop offset="1" stopColor="#0a3320" />
+                  </linearGradient>
+                ))}
+                <filter id="agBlur" x="-100%" y="-100%" width="300%" height="300%">
+                  <feGaussianBlur stdDeviation="1.3" />
                 </filter>
               </defs>
-              <ellipse cx="50" cy="70" rx="46" ry="52" fill="rgba(45,111,255,0.12)" filter="url(#agGlow)" />
-              <rect x="44" y="104" width="12" height="14" rx="1.5" fill="#5a3a1e" />
-              {TIERS.map((t, i) => (
-                <polygon
-                  key={i}
-                  points={`50,${t.apex} ${50 + t.hw},${t.bottom} ${50 - t.hw},${t.bottom}`}
-                  fill={i % 2 ? 'url(#agT1)' : 'url(#agT2)'}
-                  stroke="rgba(255,255,255,0.08)"
-                  strokeWidth="0.4"
-                />
+              <rect x="-30" y="-20" width="160" height="170" fill="url(#agGl)" />
+              {UZAK_CAMLAR.map(d => (
+                <path key={d} d={d} fill="rgba(8,34,28,0.8)" />
               ))}
-              <polygon
-                points="50,2.6 52.4,7.4 57.6,8.1 53.8,11.7 54.8,16.9 50,14.4 45.2,16.9 46.2,11.7 42.4,8.1 47.6,7.4"
-                fill="#ffd45a"
-              />
-              {[[40, 36], [60, 40], [34, 62], [66, 66], [44, 88], [58, 92], [26, 98], [74, 98]].map(([x, y], i) => (
-                <circle key={i} className="ag-lamp" cx={x} cy={y} r="0.9" fill="#ffe9a6" style={{ animationDelay: `${i * 0.3}s` }} />
+              <ellipse cx="50" cy="116" rx="62" ry="8.5" fill="url(#agZemin)" />
+              {HEDIYELER.map(([x, y, w, h, c], i) => (
+                <g key={i}>
+                  <rect x={x} y={y} width={w} height={h} fill={c} />
+                  <rect x={x + w / 2 - 0.7} y={y} width="1.4" height={h} fill="#ffd45a" />
+                  <rect x={x} y={y + h / 2 - 0.7} width={w} height="1.4" fill="#ffd45a" />
+                  <circle cx={x + w / 2} cy={y - 0.4} r="1.3" fill="#ffd45a" />
+                </g>
               ))}
+              <rect x="44" y="104" width="12" height="12" fill="#5a3a1e" />
+              {[3, 2, 1, 0].map(i => (
+                <g key={i}>
+                  <path d={KATMANLAR[i].fill} fill={`url(#agK${i})`} />
+                  <path d={KATMANLAR[i].isik} fill="rgba(255,255,255,0.06)" />
+                  <path d={KATMANLAR[i].hem} fill="none" stroke="rgba(232,242,255,0.85)" strokeWidth="1.3" strokeLinecap="round" />
+                  <path d={ZINCIRLER[i].d} fill="none" stroke="rgba(5,25,16,0.9)" strokeWidth="0.45" />
+                  {ZINCIRLER[i].ampuller.map((a, k) => (
+                    <g key={k} className="ag-lamp" style={{ animationDelay: `${((i * 3 + k) % 7) * 0.35}s` }}>
+                      <circle cx={a.x} cy={a.y} r="2.3" fill={a.c} opacity="0.4" filter="url(#agBlur)" />
+                      <circle cx={a.x} cy={a.y} r="0.95" fill={a.c} />
+                    </g>
+                  ))}
+                </g>
+              ))}
+              <g className="ag-star">
+                <circle cx="50" cy="10" r="8" fill="#ffd45a" opacity="0.3" filter="url(#agBlur)" />
+                <path d={YILDIZ_YOLU} fill="#ffd45a" />
+              </g>
             </svg>
 
-            {suslar.map(s => (
-              <button
-                key={s.id}
-                type="button"
-                className={`ag-sus${benimIdler.has(s.id) ? ' ben' : ''}`}
-                style={{ left: `${s.x * 100}%`, top: `${s.y * 100}%`, width: `${cap}%` }}
-                onClick={() => setSecili(s)}
-                aria-label={`${s.ad} süsü`}
-              >
-                <img src={fotoUrl(s.foto)} alt="" loading="lazy" />
-              </button>
-            ))}
+            {suslar.map(s => {
+              const ben = benimIdler.has(s.id)
+              const pad = cap * 0.05
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  className={`ag-pol${ben ? ' ben' : ''}`}
+                  style={{
+                    left: `${s.x * 100}%`,
+                    top: `${s.y * 100}%`,
+                    width: `${cap}%`,
+                    padding: `${pad}% ${pad}% ${cap * 0.17}%`,
+                    '--rot': `${egim(s.id)}deg`,
+                    zIndex: ben ? 3 : 1,
+                  }}
+                  onClick={() => setSecili(s)}
+                  aria-label={`${s.ad} anısı`}
+                >
+                  <img src={fotoUrl(s.foto)} alt="" loading="lazy" />
+                </button>
+              )
+            })}
           </div>
           <div className="ag-count">
             {yukleniyor
@@ -654,11 +926,11 @@ export default function AglacClient() {
         <div className="ag-actions">
           <button className="ag-btn" onClick={() => setPanel(true)}>📸 Anını Ağaca As</button>
           <button className="ag-btn ag-btn-o" onClick={hikayeOlustur} disabled={hikayeBusy || suslar.length === 0}>
-            {hikayeBusy ? 'Hazırlanıyor...' : '📲 Hikayeye Ekle'}
+            {hikayeBusy ? 'Hazırlanıyor...' : benim.length > 0 ? '📲 Ağacı Hikayeye Ekle' : '📲 Ağacı Hikayeye Ekle'}
           </button>
           {hikayeMesaj && <div className="ag-note">{hikayeMesaj}</div>}
           {benim.length > 0 && (
-            <div className="ag-note">Senin süsün altın çerçevede görünür, hikaye görselinde de öne çıkar.</div>
+            <div className="ag-note">Hikaye görselinde tüm ağaç görünür, senin anın parlayan altın çerçeveyle öne çıkar.</div>
           )}
         </div>
 
