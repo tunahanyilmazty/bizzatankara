@@ -468,26 +468,14 @@ async function hikayeCiz(suslar, benimIdler) {
     ctx.fillText('ağaçta asılı.', W / 2, 447)
   }
 
-  // alt çağrı
+  // alt bilgi
   ctx.fillStyle = '#FAF7F2'
-  ctx.font = '800 54px Poppins, sans-serif'
-  ctx.fillText(suslar.length > 0 ? `${suslar.length} anı asıldı. Sen de as.` : 'Sen de anını as', W / 2, 1735)
-
-  const url = 'bizzatankara.com/runners/2026'
-  ctx.font = '600 32px "DM Sans", sans-serif'
-  const uw = ctx.measureText(url).width + 72
-  yuvarlakDikdortgen(ctx, (W - uw) / 2, 1762, uw, 70, 35)
-  ctx.fillStyle = 'rgba(45,111,255,0.18)'
-  ctx.fill()
-  ctx.strokeStyle = '#2D6FFF'
-  ctx.lineWidth = 2.5
-  ctx.stroke()
-  ctx.fillStyle = '#FAF7F2'
-  ctx.fillText(url, W / 2, 1807)
+  ctx.font = '800 64px Poppins, sans-serif'
+  ctx.fillText(suslar.length > 0 ? `${suslar.length} anı asıldı.` : 'Anılarımız burada.', W / 2, 1775)
 
   ctx.fillStyle = 'rgba(250,247,242,0.5)'
   ctx.font = '500 26px "DM Sans", sans-serif'
-  ctx.fillText('@bizzatrunners · Ankara', W / 2, 1870)
+  ctx.fillText('@bizzatrunners · Ankara', W / 2, 1845)
 
   return new Promise((res, rej) => {
     c.toBlob(b => (b ? res(b) : rej(new Error('Görsel oluşturulamadı'))), 'image/png')
@@ -664,7 +652,14 @@ export default function AglacClient() {
       a.click()
       a.remove()
       setTimeout(() => URL.revokeObjectURL(url), 4000)
-      setHikayeMesaj('Görsel indirildi. Galerinden hikayene ekleyebilirsin.')
+      if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+        setHikayeMesaj('Görsel indirildi, Instagram açılıyor. Hikayende galerinden/dosyalardan seç.')
+        setTimeout(() => {
+          window.location.href = 'instagram://story-camera'
+        }, 1200)
+      } else {
+        setHikayeMesaj('Görsel indirildi. Telefonundan hikayene ekleyebilirsin.')
+      }
     } catch {
       setHikayeMesaj('Görsel oluşturulamadı, tekrar dene.')
     }
